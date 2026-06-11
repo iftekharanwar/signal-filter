@@ -1,0 +1,661 @@
+# ============================================================
+# SIGNAL-FILTER — Source Registry
+# ============================================================
+# Strategy: RSS-first. Twitter only where no blog/newsletter mirror exists.
+# Tiers:
+#   A = researchers/thinkers (auto-surface substantive posts)
+#   B = industry/product (weight medium)
+#   C = curators/aggregators (weight low — dedupe against A/B)
+# Weight: 0.0–1.0, used by the scorer as a prior
+# ============================================================
+
+
+# ------------------------------------------------------------
+# 1. NEWSLETTERS & BLOGS (RSS — the backbone of the system)
+# ------------------------------------------------------------
+
+newsletters:
+  # ---- Tier A: original analysis / researcher-authored ----
+
+  - name: Import AI
+    author: Jack Clark (Anthropic)
+    tier: A
+    weight: 1.0
+    rss: https://importai.substack.com/feed
+    cadence: weekly
+    why: Highest-signal AI newsletter, period. Papers + policy + sci-fi.
+
+  - name: Interconnects
+    author: Nathan Lambert (AI2)
+    tier: A
+    weight: 1.0
+    rss: https://www.interconnects.ai/feed
+    cadence: 2-3x/week
+    why: Post-training / RLHF / open-model deep dives.
+
+  - name: Simon Willison's Weblog
+    author: Simon Willison
+    tier: A
+    weight: 1.0
+    rss: https://simonwillison.net/atom/everything/
+    cadence: near-daily
+    why: Best practitioner coverage of LLM tooling. Terse, linky, no fluff.
+
+  - name: One Useful Thing
+    author: Ethan Mollick (Wharton)
+    tier: A
+    weight: 0.95
+    rss: https://www.oneusefulthing.org/feed
+    cadence: weekly
+    why: Empirical "I ran experiments" essays on frontier models.
+
+  - name: Ahead of AI
+    author: Sebastian Raschka
+    tier: A
+    weight: 0.95
+    rss: https://magazine.sebastianraschka.com/feed
+    cadence: monthly
+    why: Long-form architecture / training-recipe breakdowns.
+
+  - name: Chip Huyen's Blog
+    author: Chip Huyen
+    tier: A
+    weight: 0.95
+    rss: https://huyenchip.com/feed.xml
+    cadence: ~monthly
+    why: ML systems, evals, agents — reference-grade.
+
+  - name: AI Snake Oil
+    author: Arvind Narayanan & Sayash Kapoor (Princeton)
+    tier: A
+    weight: 0.95
+    rss: https://www.aisnakeoil.com/feed
+    cadence: weekly-ish
+    why: Rigorous skepticism — the contrarian voice done right.
+
+  - name: Semianalysis
+    author: Dylan Patel
+    tier: A
+    weight: 0.9
+    rss: https://semianalysis.com/feed
+    cadence: irregular
+    why: GPU supply chain, datacenter economics, inference cost.
+    note: Much is paywalled; free preview alone is valuable.
+
+  - name: Transformer Circuits (Anthropic)
+    author: Chris Olah et al.
+    tier: A
+    weight: 0.95
+    rss: null   # VERIFIED 403 2026-04-18. No RSS. Scrape index page.
+    url: https://transformer-circuits.pub/
+    cadence: sporadic
+    why: Mechanistic interpretability from the source.
+
+  - name: Jack Clark (dario amodei essays)
+    author: Dario Amodei
+    tier: A
+    weight: 1.0
+    url: https://darioamodei.com
+    cadence: sporadic (each post matters)
+    why: Frontier-lab CEO's long-form thinking.
+    note: Check manually; no reliable RSS.
+
+  # ---- Tier B: curated + commentary ----
+
+  - name: The Batch
+    author: Andrew Ng / deeplearning.ai
+    tier: B
+    weight: 0.75
+    rss: null   # VERIFIED DEAD 2026-04-18. No working RSS found.
+    url: https://www.deeplearning.ai/the-batch/
+    cadence: weekly
+    why: Weekly research commentary, not just headlines.
+    note: Scrape weekly or subscribe via email → Gmail ingestion.
+
+  - name: Latent Space
+    author: Swyx & Alessio
+    tier: B
+    weight: 0.8
+    rss: https://www.latent.space/feed
+    cadence: weekly + podcast
+    why: Practitioner-focused, strong researcher interviews.
+
+  - name: Stratechery
+    author: Ben Thompson
+    tier: B
+    weight: 0.75
+    rss: https://stratechery.com/feed/   # VERIFIED 2026-04-18, 10 items (paywall preview)
+    cadence: weekly free + daily paid
+    why: Best strategic/business analysis of AI moves. Paid is paywalled; free article is solid.
+
+  - name: Last Week in AI
+    author: Andrey Kurenkov & Jeremie Harris
+    tier: B
+    weight: 0.7
+    rss: https://lastweekin.ai/feed
+    cadence: weekly
+    why: Thorough paper/news recap with researcher commentary.
+
+  # ---- Tier C: one aggregator, dedupe against everything else ----
+
+  # CUT per critique: Alphasignal was a redundant aggregator.
+  # Its items, by design, already appear in the Tier A sources above.
+
+
+# ------------------------------------------------------------
+# 2. TWITTER / X — only where no RSS mirror exists
+# ------------------------------------------------------------
+# These accounts are Twitter-native (no blog equivalent).
+# Everyone whose blog is above is NOT listed here — RSS wins.
+# Scraping strategy: RSSBridge self-hosted, or Bluesky crosspost check.
+
+twitter:
+  # Only Twitter-native voices. Anyone with a blog/newsletter/YouTube
+  # is covered elsewhere — no double-counting.
+  tier_a:
+    - handle: chrmanning
+    - handle: percyliang
+    - handle: yoavgo
+    - handle: AmandaAskell
+    - handle: srush_nlp
+    - handle: francoisfleuret
+    - handle: polynoamial   # Noam Brown
+    - handle: chelseabfinn
+    - handle: svlevine
+    - handle: RussTedrake
+    - handle: drfeifei
+    - handle: DrJimFan
+      note: Filter aggressively — lots of demo retweets.
+    - handle: demishassabis
+      note: Sparse but always signal.
+    - handle: soumithchintala
+    - handle: OriolVinyalsML
+    - handle: denny_zhou
+    - handle: JeffDean
+
+  tier_b:
+    - handle: ylecun
+      note: Filter aggressively — substance buried in dunks.
+    - handle: OfficialLoganK
+      note: Gemini release tracking only.
+    - handle: hwchase17
+      note: LangChain ecosystem only.
+
+  removed_because_covered_elsewhere:
+    - karpathy          # YouTube covers him
+    - fchollet          # blog
+    - jeremyphoward     # fast.ai blog
+    - _jasonwei         # jasonwei.net
+    - NeelNanda5        # AlignmentForum
+    - dwarkesh_sp       # YouTube + transcripts
+    - swyx              # latent.space RSS
+
+  dropped:
+    - rowancheung       # hype aggregator
+    - bentossell        # "10 AI tools" threads
+    - TheRundownAI      # viral-optimized funnel
+    - GaryMarcus        # rage-baiting; AI Snake Oil replaces it
+    - gdb               # corporate demo retweets post-GPT-5
+
+
+# ------------------------------------------------------------
+# 3. YOUTUBE — depth layer, NOT news layer
+# ------------------------------------------------------------
+
+youtube:
+  # ---- Tier A: researchers explaining research ----
+  - name: Andrej Karpathy
+    url: https://www.youtube.com/@AndrejKarpathy
+    tier: A
+    weight: 1.0
+    cadence: sporadic (every 2-4 months)
+    why: Zero-to-Hero. Each upload is a multi-hour masterclass.
+
+  - name: Yannic Kilcher
+    url: https://www.youtube.com/@YannicKilcher
+    tier: A
+    weight: 0.9
+    cadence: weekly-ish
+    why: Paper walkthroughs. Skeptical, technical, reads the math.
+
+  - name: 3Blue1Brown
+    url: https://www.youtube.com/@3blue1brown
+    tier: A
+    weight: 0.95
+    cadence: sporadic
+    why: Grant Sanderson. Best visual intuition-builder that exists.
+
+  - name: Two Minute Papers
+    url: https://www.youtube.com/@TwoMinutePapers
+    tier: A
+    weight: 0.75
+    cadence: 2-3x/week
+    why: Paper summaries. Skip if the enthusiastic framing bothers you.
+
+  - name: Welch Labs
+    url: https://www.youtube.com/@WelchLabsVideo
+    tier: A
+    weight: 0.9
+    cadence: sporadic, high-effort
+    why: Deep mathematical explainers.
+
+  - name: Computerphile
+    url: https://www.youtube.com/@Computerphile
+    tier: A
+    weight: 0.8
+    cadence: weekly
+    why: NLP/ML fundamentals from Nottingham researchers.
+
+  # ---- Tier A+: institutional research talks ----
+  - name: Stanford Online / HAI
+    url: https://www.youtube.com/@stanfordonline
+    tier: A
+    weight: 0.85
+    cadence: weekly during terms
+    why: CS25 Transformers seminar, HAI policy talks.
+
+  - name: MIT CSAIL
+    url: https://www.youtube.com/@MITCSAIL
+    tier: A
+    weight: 0.8
+    cadence: weekly-ish
+    why: Lab talks, EI seminar series.
+
+  - name: Simons Institute
+    url: https://www.youtube.com/@SimonsInstitute
+    tier: A
+    weight: 0.8
+    cadence: several/week during programs
+    why: Theoretical CS / ML theory workshops. Dense.
+
+  - name: Google DeepMind
+    url: https://www.youtube.com/@Google_DeepMind
+    tier: A
+    weight: 0.85
+    cadence: sporadic
+    why: Official paper walkthroughs from authors.
+
+  # ---- Tier B: long-form interviews ----
+  - name: Dwarkesh Patel
+    url: https://www.youtube.com/@DwarkeshPatel
+    tier: B
+    weight: 0.9
+    cadence: weekly
+    why: Best-prepared interviewer in the space.
+
+  - name: Machine Learning Street Talk
+    url: https://www.youtube.com/@MachineLearningStreetTalk
+    tier: B
+    weight: 0.85
+    cadence: weekly
+    why: 2-4h technical conversations with researchers.
+
+  - name: No Priors
+    url: https://www.youtube.com/@NoPriorsPodcast
+    tier: B
+    weight: 0.75
+    cadence: weekly
+    why: Sarah Guo & Elad Gil with substantive guests.
+
+  - name: Sequoia Capital / Training Data
+    url: https://www.youtube.com/@SequoiaCapital
+    tier: B
+    weight: 0.75
+    cadence: weekly
+    why: Founder-practitioner signal; AI Ascent talks.
+
+  - name: Latent Space Pod
+    url: https://www.youtube.com/@LatentSpacePod
+    tier: B
+    weight: 0.8
+    cadence: weekly
+    why: AI engineering interviews.
+
+  - name: Lex Fridman
+    url: https://www.youtube.com/@lexfridman
+    tier: B
+    weight: 0.5
+    cadence: weekly
+    why: Cherry-pick tier-1 guests only (Karpathy, Hassabis, Sutskever).
+
+  # ---- Tier C: practitioner / applied ----
+  - name: AI Engineer
+    url: https://www.youtube.com/@aiDotEngineer
+    tier: C
+    weight: 0.85
+    cadence: sporadic batches
+    why: Conference talks from people running agents in prod.
+
+  - name: Sam Witteveen
+    url: https://www.youtube.com/@samwitteveenai
+    tier: C
+    weight: 0.75
+    cadence: 2-3x/week
+    why: Hands-on LangChain/agent/RAG tutorials, practitioner not hype-tuber.
+
+  - name: Fireship
+    url: https://www.youtube.com/@Fireship
+    tier: C
+    weight: 0.4
+    cadence: weekly
+    why: Demoted — tool-awareness radar only. Not a learning source.
+
+youtube_dropped:
+  - Matthew Berman        # reaction videos, model-vs-model thumbnails
+  - The AI Advantage      # productivity-hack aggregator
+  - David Ondrej          # "build an AI agent in 10 min" hype
+  - World of AI           # news recap slop
+  - AI for Humans         # entertainment podcast
+  - Matt Wolfe            # clickbait news roundup
+  - Wes Roth              # "GPT-X LEAKED" archetype
+  - Tina Huang            # off-thesis career/DS
+  - MattVidPro            # AI video tools reactions
+  - Varun Mayya           # hustle-culture framing
+
+
+# ------------------------------------------------------------
+# 4. SUBREDDITS
+# ------------------------------------------------------------
+
+subreddits:
+  # ---- Tier S: must include ----
+  - name: r/LocalLLaMA
+    rss: https://reddit.com/r/LocalLLaMA/top/.rss?t=day
+    tier: S
+    weight: 1.0
+    min_upvotes: 200
+    allowed_flairs: [News, Resources, "New Model"]
+    why: Highest open-weight signal on the internet.
+
+  - name: r/MachineLearning
+    rss: https://reddit.com/r/MachineLearning/.rss
+    tier: S
+    weight: 1.0
+    min_upvotes: 100
+    allowed_flairs: ["[R]", "[N]"]
+    dropped_flairs: ["[D]"]   # unless >300 upvotes
+    why: Academic-leaning, moderated, low hype.
+
+  # ---- Tier A: include with filters ----
+  - name: r/StableDiffusion
+    tier: A
+    weight: 0.7
+    min_upvotes: 300
+    allowed_flairs: [News, "Resource - Update"]
+    why: Image/video model technical signal (Flux, WAN, Hunyuan).
+
+  # CUT per critique: r/OpenAI — official announcements hit lab_blogs
+  # directly; this subreddit is 90% rumor and hype. Not worth the filter cost.
+
+  - name: r/AI_Agents
+    tier: A
+    weight: 0.7
+    min_upvotes: 100
+    why: Agent frameworks, MCP, tool use. Growing signal.
+    filter_out: self-promo ("I built an AI SaaS")
+
+  # CUT per critique: r/LangChain — framework has faded vs DSPy/LiteLLM.
+  # Agent signal is already covered by r/AI_Agents and AI Engineer talks.
+
+# ---- Dropped ----
+subreddits_dropped:
+  - r/singularity           # hype factory, "AGI achieved internally"
+  - r/ChatGPT               # screenshots, jailbreaks, girlfriend prompts
+  - r/artificial            # low-effort news aggregation
+  - r/ArtificialInteligence # duplicate of above
+  - r/accelerate            # ideology, not news
+
+
+# ------------------------------------------------------------
+# 5. HACKER NEWS — pre-filtered, high signal
+# ------------------------------------------------------------
+
+hackernews:
+  - name: HN AI frontpage filter
+    rss: https://hnrss.org/newest?q=AI+OR+LLM+OR+GPT+OR+Claude+OR+Gemini&points=100
+    weight: 0.95
+    why: 100-point threshold cuts 95% of noise.
+
+  - name: HN Show HN AI
+    rss: https://hnrss.org/show?q=AI+OR+LLM+OR+agent+OR+model&points=50
+    weight: 0.8
+    why: New projects/tools. Show HN is pre-curated.
+
+  - name: HN frontier labs
+    rss: https://hnrss.org/newest?q=Anthropic+OR+OpenAI+OR+DeepMind+OR+Mistral&points=50
+    weight: 0.85
+    why: Narrower, higher-quality queries on frontier lab news.
+
+  - name: HN arXiv surfaced
+    rss: https://hnrss.org/newest?q=arxiv.org&points=75
+    weight: 1.0
+    why: Papers the HN community has already pre-filtered. Champion.
+
+hackernews_comments:
+  enabled: true
+  fetch_when_upvotes_above: 200
+  top_n_comments: 10
+  min_comment_points: 20
+  api: https://hn.algolia.com/api/v1/items/{id}
+  why: For major posts, top comment often IS the story.
+
+
+# ------------------------------------------------------------
+# 6. ARXIV — flood requires strict filtering
+# ------------------------------------------------------------
+
+arxiv:
+  # VERIFIED 2026-04-18: rss.arxiv.org returns empty feeds (892B stubs).
+  # Use export.arxiv.org — cs.LG confirmed working with 265 items.
+  raw_feeds:
+    - cs.CL: https://export.arxiv.org/rss/cs.CL
+    - cs.AI: https://export.arxiv.org/rss/cs.AI
+    - cs.LG: https://export.arxiv.org/rss/cs.LG   # VERIFIED 265 items
+  note: >
+    cs.CL and cs.AI return 892B empty — may be a temporary arxiv
+    issue. cs.LG covers most LLM/ML papers anyway. Worth retesting.
+  alt_api: http://export.arxiv.org/api/query   # Atom API, always works
+
+  # DO NOT ingest raw — ~500 papers/day. Two-stage filter:
+  filtering:
+    stage_1_keywords:
+      - reasoning
+      - agent
+      - RLHF
+      - DPO
+      - eval
+      - benchmark
+      - scaling
+      - interpretability
+      - safety
+      - alignment
+      - multimodal
+      - tool use
+      - long context
+      - inference
+
+    stage_2_social_proof:
+      description: >
+        Only surface papers that ALSO appear in HN/r/ML, OR are
+        mentioned by curated Twitter/blog voices (Karpathy, Jack Clark,
+        Simon Willison, Ethan Mollick, Jim Fan, Sebastian Raschka).
+
+  alternatives:
+    - name: alphaXiv trending
+      url: https://www.alphaxiv.org
+    - name: Papers with Code trending
+      url: https://paperswithcode.com/
+
+
+# ------------------------------------------------------------
+# 7. FRONTIER LAB BLOGS
+# ------------------------------------------------------------
+
+lab_blogs:
+  - name: Anthropic News
+    url: https://www.anthropic.com/news
+    rss: null   # VERIFIED 403 on rsshub.app 2026-04-18. No RSS. Scrape.
+    scrape_url: https://www.anthropic.com/news
+    weight: 1.0
+
+  - name: Anthropic Research
+    url: https://www.anthropic.com/research
+    scrape_url: https://www.anthropic.com/research
+    weight: 1.0
+    why: Separate from News — papers and alignment work.
+
+  - name: OpenAI Blog
+    rss: https://openai.com/news/rss.xml   # VERIFIED 2026-04-18, 940 items
+    weight: 1.0
+
+  - name: Google DeepMind
+    rss: https://deepmind.google/blog/rss.xml   # VERIFIED 2026-04-18, returns XML
+    weight: 1.0
+
+  - name: Meta AI / FAIR
+    rss: null   # VERIFIED 404 2026-04-18. Scrape required.
+    scrape_url: https://ai.meta.com/blog/
+    weight: 0.9
+
+  - name: Hugging Face Blog
+    rss: https://huggingface.co/blog/feed.xml
+    weight: 0.85
+    why: High signal, community-written.
+
+  - name: Mistral News
+    url: https://mistral.ai/news/
+    rss: https://rsshub.app/mistral/news   # no official, unofficial bridge
+    weight: 0.8
+
+  - name: xAI Blog
+    url: https://x.ai/blog
+    weight: 0.5
+    note: No RSS. Rare posts — scrape weekly.
+
+
+# ------------------------------------------------------------
+# 8. GITHUB TRENDING — what builders are actually building
+# ------------------------------------------------------------
+
+github_trending:
+  - name: Trending (RSS)
+    rss: https://mshibanami.github.io/GitHubTrendingRSS/daily/all.xml
+    weight: 0.7
+    filter:
+      keywords_in_description: [llm, ai, ml, agent, transformer, rag, embedding, diffusion]
+      min_stars_gained_today: 200
+      exclude_patterns: ["^awesome-"]
+
+  - name: Trending API (JSON)
+    url: https://github-trending-api.de.a9sapp.eu/repositories?since=daily
+    weight: 0.7
+    note: Use as fallback or for language-specific filters.
+
+
+# ------------------------------------------------------------
+# 9. BLUESKY — Twitter hedge
+# ------------------------------------------------------------
+
+bluesky:
+  api_base: https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed
+  no_auth_needed: true
+  accounts:
+    # Crossposters removed — their RSS/blogs are already ingested.
+    - emilymbender.bsky.social
+    - random-walker.bsky.social   # Arvind Narayanan
+    - sayash.bsky.social
+    - mmitchell-ai.bsky.social     # Margaret Mitchell
+  filter:
+    min_likes: 20
+    must_contain_link_to: [arxiv.org, github.com, anthropic.com, openai.com, deepmind.google, huggingface.co]
+  why: AI-ethics + HF cluster migrated here, less crypto/hype noise than X.
+
+
+# ------------------------------------------------------------
+# 10. CHINESE LABS — critical gap in v1, Chinese frontier
+#     releases lag English coverage by 24-48h
+# ------------------------------------------------------------
+
+chinese_labs:
+  - name: Qwen (Alibaba)
+    rss: https://qwenlm.github.io/blog/index.xml   # VERIFIED 44 items
+    weight: 1.0
+    why: Qwen model family release notes + technical reports.
+
+  - name: DeepSeek
+    url: https://api-docs.deepseek.com/news
+    rss: null   # VERIFIED 404
+    scrape_url: https://api-docs.deepseek.com/news
+    weight: 1.0
+    why: DeepSeek model releases; frontier-competitive training papers.
+
+  - name: Moonshot / Kimi
+    url: https://platform.moonshot.cn/blog
+    weight: 0.8
+    note: No RSS — check weekly.
+
+  - name: Z.ai / ChatGLM
+    weight: 0.7
+    note: Check via HuggingFace releases.
+
+
+# ------------------------------------------------------------
+# 11. ACADEMIC LAB BLOGS
+# ------------------------------------------------------------
+
+academic_labs:
+  - name: Stanford CRFM
+    rss: https://crfm.stanford.edu/feed.xml   # VERIFIED 10 items
+    weight: 0.9
+
+  - name: BAIR (Berkeley AI Research)
+    rss: https://bair.berkeley.edu/blog/feed.xml   # VERIFIED 10 items
+    weight: 0.9
+
+
+# ------------------------------------------------------------
+# 12. EVALUATIONS & BENCHMARKS — critical gap
+# ------------------------------------------------------------
+
+evaluations:
+  - name: LMSYS / Chatbot Arena
+    url: https://lmarena.ai/
+    weight: 0.9
+    note: No reliable RSS; scrape leaderboard changes.
+
+  - name: Artificial Analysis
+    url: https://artificialanalysis.ai/
+    weight: 0.85
+    why: Independent inference/cost benchmarking.
+
+  - name: METR
+    url: https://metr.org/
+    weight: 0.9
+    note: No RSS found. Scrape.
+
+  - name: Epoch AI
+    url: https://epoch.ai/
+    weight: 0.9
+    why: Best compute/scaling data source.
+    note: No RSS found. Scrape.
+
+  - name: Apollo Research
+    url: https://www.apolloresearch.ai/
+    weight: 0.8
+
+  - name: HuggingFace daily papers
+    url: https://huggingface.co/papers
+    api: https://huggingface.co/api/daily_papers   # VERIFIED 200
+    weight: 0.85
+    why: Community-curated top arXiv papers, daily.
+
+
+# ------------------------------------------------------------
+# THE 80/20 — if you could only have 5 sources
+# ------------------------------------------------------------
+# 1. r/LocalLLaMA (top/day, >200 upvotes)
+# 2. r/MachineLearning (flair [R] or [N])
+# 3. HN AI filter (>100 points)
+# 4. Simon Willison's blog RSS
+# 5. Import AI newsletter RSS
+# Everything else is marginal on day 1.

@@ -1,0 +1,10 @@
+.env
+.venv/
+raw/
+digest/
+__pycache__/
+*.pyc
+subscribers.json
+sent.json
+issue_counter.txt
+.DS_Store
